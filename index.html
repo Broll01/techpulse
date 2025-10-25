@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechPulse Daily – Latest Tech News</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 20px; }
+    header { text-align: center; margin-bottom: 25px; }
+    header h1 { color: #00c6ff; }
+    #date { color: #8b949e; font-size: 0.9rem; }
+    .card { background: #161b22; margin: 15px auto; padding: 15px; border-radius: 10px; max-width: 700px; }
+    .card h3 { color: #00c6ff; margin-bottom: 8px; }
+    .card a { color: #00c6ff; text-decoration: none; }
+    .card a:hover { text-decoration: underline; }
+    .refresh { display: block; margin: 25px auto; padding: 8px 20px; background: #00c6ff; border: none; border-radius: 6px; color: #0d1117; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ TechPulse Daily</h1>
+    <div id="date"></div>
+    <p style="margin-top:5px;color:#8b949e;">Live tech news from top sources</p>
+  </header>
+
+  <section id="news-container">Loading tech news...</section>
+  <button class="refresh" onclick="loadNews()">🔄 Refresh News</button>
+
+  <script>
+    const dateEl = document.getElementById('date');
+    dateEl.textContent = new Date().toDateString();
+
+    async function loadNews() {
+      const container = document.getElementById('news-container');
+      container.innerHTML = 'Loading tech news...';
+
+      try {
+        const res = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent("https://techcrunch.com/feed/"));
+        const data = await res.json();
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(data.contents, "text/xml");
+        const items = xml.querySelectorAll("item");
+
+        container.innerHTML = "";
+        items.forEach((item, i) => {
+          if (i >= 10) return;
+          const title = item.querySelector("title").textContent;
+          const link = item.querySelector("link").textContent;
+          const desc = item.querySelector("description").textContent;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<h3>${title}</h3><p>${desc.substring(0,150)}...</p><a href="${link}" target="_blank">Read full story →</a>`;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = "⚠️ Error loading news. Try refreshing.";
+      }
+    }
+
+    loadNews();
+  </script>
+</body>
+</html>
